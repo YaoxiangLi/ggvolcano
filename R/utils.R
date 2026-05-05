@@ -4,7 +4,7 @@
 #' This function is highly configurable to suit publication standards.
 #'
 #' @param data A data frame containing test statistics. Requires at least columns for variable names, log2 fold changes, and p-values.
-#' @param labels Column name or row names for variable names.
+#' @param labels Column name, `"rownames"`, a single label, or one label per row.
 #' @param logFC_col Column name for log2 fold changes.
 #' @param pval_col Column name for nominal or adjusted p-values.
 #' @param x_limits Limits of the x-axis (default auto-calculated).
@@ -56,7 +56,7 @@ ggvolcano <- function(data,
                       logFC_col,
                       pval_col,
                       x_limits = c(min(data[[logFC_col]], na.rm = TRUE) - 1.5, max(data[[logFC_col]], na.rm = TRUE) + 1.5),
-                      y_limits = c(0, max(-log10(data[[pval_col]]), na.rm = TRUE) + 5),
+                      y_limits = NULL,
                       xlab = bquote( ~ Log[2] ~ "fold change"),
                       ylab = bquote( ~ -Log[10] ~ italic(P)),
                       title = "Volcano plot",
@@ -123,6 +123,10 @@ ggvolcano <- function(data,
   # Prepare data table by converting to a data frame
   data <- as.data.frame(data)
 
+  if (any(data[[pval_col]] < 0, na.rm = TRUE)) {
+    stop(paste(pval_col, " contains negative values!", sep = ""))
+  }
+
   # Define significance groups based on p-value and logFC cutoffs
   data$significance <- "NS" # Not significant by default
   data$significance[(abs(data[[logFC_col]]) > logFC_cutoff)] <- "FC" # Significant fold change
@@ -132,6 +136,11 @@ ggvolcano <- function(data,
 
   # Handle cases where p-value is zero
   if (min(data[[pval_col]], na.rm = TRUE) == 0) {
+    nonzero_pvals <- data[data[[pval_col]] != 0, pval_col]
+    if (!length(nonzero_pvals)) {
+      stop(paste(pval_col, " contains only zero p-values!", sep = ""))
+    }
+    min_nonzero <- min(nonzero_pvals, na.rm = TRUE)
     warning(
       paste(
         "One or more p-values is 0.",
@@ -140,12 +149,29 @@ ggvolcano <- function(data,
       ),
       call. = FALSE
     )
-    data[which(data[[pval_col]] == 0), pval_col] <- min(data[which(data[[pval_col]] != 0), pval_col], na.rm = TRUE) * 10^-1
+    data[data[[pval_col]] == 0, pval_col] <- min_nonzero * 10^-1
   }
 
-  data$labels <- labels
+  if (identical(labels, "rownames")) {
+    data$labels <- rownames(data)
+  } else if (length(labels) == 1 && labels %in% names(data)) {
+    data$labels <- data[[labels]]
+  } else if (length(labels) %in% c(1, nrow(data))) {
+    data$labels <- labels
+  } else {
+    stop("labels must be a column name, 'rownames', a single label, or one label per row")
+  }
   data$xvals <- data[[logFC_col]]
   data$yvals <- data[[pval_col]]
+
+  if (is.null(y_limits)) {
+    y_limits <- c(0, max(-log10(data[[pval_col]]), na.rm = TRUE) + 5)
+  }
+
+  significance_levels <- levels(data$significance)
+  present_levels <- levels(droplevels(data$significance))
+  legend_labels <- legend_aes$labels[match(present_levels, significance_levels)]
+  legend_shapes <- point_aes$shape[match(present_levels, significance_levels)]
 
   base_theme <- theme_bw(base_size = 24) +
     theme(
@@ -171,14 +197,15 @@ ggvolcano <- function(data,
       guides(colour = guide_legend(
         order = 1,
         override.aes = list(
-          shape = c(NS = point_aes$shape[1], FC = point_aes$shape[2], P = point_aes$shape[3], FC_P = point_aes$shape[4]),
+          shape = legend_shapes,
           size = legend_aes$icon_size
         )
       )) +
       geom_point(aes(color = significance, shape = significance), alpha = point_aes$alpha, size = point_aes$size, na.rm = TRUE) +
       scale_color_manual(
         values = c(NS = point_aes$color[1], FC = point_aes$color[2], P = point_aes$color[3], FC_P = point_aes$color[4]),
-        labels = legend_aes$labels,
+        breaks = present_levels,
+        labels = legend_labels,
         drop = TRUE
       ) +
       scale_shape_manual(
@@ -267,7 +294,7 @@ ggvolcano <- function(data,
   # Handle text labels
   plot <- plot + geom_text_repel(
     data = subset(data, data[[pval_col]] < pval_cutoff & abs(data[[logFC_col]]) > logFC_cutoff),
-    aes(label = subset(data, data[[pval_col]] < pval_cutoff & abs(data[[logFC_col]]) > logFC_cutoff)[["labels"]]),
+    aes(label = labels),
     size = label_aes$size,
     segment.color = connector_aes$line_color,
     segment.size = connector_aes$line_width,
@@ -316,3 +343,4 @@ ggvolcano <- function(data,
 utils::globalVariables(c("xvals"))
 utils::globalVariables(c("yvals"))
 utils::globalVariables(c("significance"))
+utils::globalVariables(c("labels"))

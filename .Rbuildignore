@@ -7,3 +7,10 @@ $run_dev.*
 ^.here$
 ^LICENSE\.md$
 ^README\.Rmd$
+^\.r-lib$
+^.*\.Rcheck$
+^.*\.tar\.gz$
+^\.codex-run-shiny\.R$
+^\.codex-start-shiny\.ps1$
+^\.codex-shiny\.log$
+^shiny-cmd\.log$

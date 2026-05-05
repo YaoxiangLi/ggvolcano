@@ -11,7 +11,7 @@ ggvolcano(
   pval_col,
   x_limits = c(min(data[[logFC_col]], na.rm = TRUE) - 1.5, max(data[[logFC_col]], na.rm =
     TRUE) + 1.5),
-  y_limits = c(0, max(-log10(data[[pval_col]]), na.rm = TRUE) + 5),
+  y_limits = NULL,
   xlab = bquote(~Log[2] ~ "fold change"),
   ylab = bquote(~-Log[10] ~ italic(P)),
   title = "Volcano plot",
@@ -40,7 +40,7 @@ ggvolcano(
 \arguments{
 \item{data}{A data frame containing test statistics. Requires at least columns for variable names, log2 fold changes, and p-values.}
 
-\item{labels}{Column name or row names for variable names.}
+\item{labels}{Column name, `"rownames"`, a single label, or one label per row.}
 
 \item{logFC_col}{Column name for log2 fold changes.}
 

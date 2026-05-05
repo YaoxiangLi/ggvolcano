@@ -1,2 +1,9 @@
 .Rproj.user
 inst/doc
+.r-lib
+*.Rcheck
+*.tar.gz
+.codex-run-shiny.R
+.codex-start-shiny.ps1
+.codex-shiny.log
+shiny-cmd.log
