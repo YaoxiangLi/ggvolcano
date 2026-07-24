@@ -7,6 +7,7 @@ $run_dev.*
 ^.here$
 ^LICENSE\.md$
 ^README\.Rmd$
+^\.github$
 ^\.r-lib$
 ^.*\.Rcheck$
 ^.*\.tar\.gz$

@@ -55,7 +55,7 @@ ggvolcano <- function(data,
                       labels = "",
                       logFC_col,
                       pval_col,
-                      x_limits = c(min(data[[logFC_col]], na.rm = TRUE) - 1.5, max(data[[logFC_col]], na.rm = TRUE) + 1.5),
+                      x_limits = NULL,
                       y_limits = NULL,
                       xlab = bquote( ~ Log[2] ~ "fold change"),
                       ylab = bquote( ~ -Log[10] ~ italic(P)),
@@ -109,22 +109,57 @@ ggvolcano <- function(data,
                                                  color = "black",
                                                  width = 0.4))
 {
-
-  # Check if the fold change column is numeric
-  if (!is.numeric(data[[logFC_col]])) {
-    stop(paste(logFC_col, " is not numeric!", sep = ""))
-  }
-
-  # Check if the p-value column is numeric
-  if (!is.numeric(data[[pval_col]])) {
-    stop(paste(pval_col, " is not numeric!", sep = ""))
-  }
-
-  # Prepare data table by converting to a data frame
   data <- as.data.frame(data)
 
+  if (nrow(data) == 0) {
+    stop("data must contain at least one row", call. = FALSE)
+  }
+  if (!is.character(logFC_col) || length(logFC_col) != 1 ||
+      !logFC_col %in% names(data)) {
+    stop("logFC_col must name a column in data", call. = FALSE)
+  }
+  if (!is.character(pval_col) || length(pval_col) != 1 ||
+      !pval_col %in% names(data)) {
+    stop("pval_col must name a column in data", call. = FALSE)
+  }
+
+  if (!is.numeric(data[[logFC_col]])) {
+    stop(paste(logFC_col, " is not numeric!", sep = ""), call. = FALSE)
+  }
+  if (!is.numeric(data[[pval_col]])) {
+    stop(paste(pval_col, " is not numeric!", sep = ""), call. = FALSE)
+  }
+
+  finite_fc <- is.finite(data[[logFC_col]])
+  finite_p <- is.finite(data[[pval_col]])
+  if (!any(finite_fc)) {
+    stop(logFC_col, " must contain at least one finite value", call. = FALSE)
+  }
+  if (!any(finite_p)) {
+    stop(pval_col, " must contain at least one finite value", call. = FALSE)
+  }
+
   if (any(data[[pval_col]] < 0, na.rm = TRUE)) {
-    stop(paste(pval_col, " contains negative values!", sep = ""))
+    stop(paste(pval_col, " contains negative values!", sep = ""), call. = FALSE)
+  }
+  if (any(data[[pval_col]] > 1, na.rm = TRUE)) {
+    stop(paste(pval_col, " contains values greater than 1!", sep = ""), call. = FALSE)
+  }
+  if (!is.numeric(pval_cutoff) || length(pval_cutoff) != 1 ||
+      !is.finite(pval_cutoff) || pval_cutoff <= 0 || pval_cutoff > 1) {
+    stop("pval_cutoff must be a single number in (0, 1]", call. = FALSE)
+  }
+  if (!is.numeric(logFC_cutoff) || length(logFC_cutoff) != 1 ||
+      !is.finite(logFC_cutoff) || logFC_cutoff < 0) {
+    stop("logFC_cutoff must be a single non-negative number", call. = FALSE)
+  }
+
+  if (is.null(x_limits)) {
+    x_limits <- range(data[[logFC_col]], na.rm = TRUE) + c(-1.5, 1.5)
+  }
+  if (!is.numeric(x_limits) || length(x_limits) != 2 ||
+      any(!is.finite(x_limits)) || x_limits[1] >= x_limits[2]) {
+    stop("x_limits must contain two increasing finite numbers", call. = FALSE)
   }
 
   # Define significance groups based on p-value and logFC cutoffs
@@ -136,9 +171,14 @@ ggvolcano <- function(data,
 
   # Handle cases where p-value is zero
   if (min(data[[pval_col]], na.rm = TRUE) == 0) {
-    nonzero_pvals <- data[data[[pval_col]] != 0, pval_col]
+    nonzero_pvals <- data[[pval_col]][
+      is.finite(data[[pval_col]]) & data[[pval_col]] > 0
+    ]
     if (!length(nonzero_pvals)) {
-      stop(paste(pval_col, " contains only zero p-values!", sep = ""))
+      stop(
+        paste(pval_col, " contains only zero p-values!", sep = ""),
+        call. = FALSE
+      )
     }
     min_nonzero <- min(nonzero_pvals, na.rm = TRUE)
     warning(
@@ -166,6 +206,10 @@ ggvolcano <- function(data,
 
   if (is.null(y_limits)) {
     y_limits <- c(0, max(-log10(data[[pval_col]]), na.rm = TRUE) + 5)
+  }
+  if (!is.numeric(y_limits) || length(y_limits) != 2 ||
+      any(!is.finite(y_limits)) || y_limits[1] >= y_limits[2]) {
+    stop("y_limits must contain two increasing finite numbers", call. = FALSE)
   }
 
   significance_levels <- levels(data$significance)
