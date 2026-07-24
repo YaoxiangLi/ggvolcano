@@ -4,6 +4,9 @@ Version: 0.1.4
 Authors@R: person('Yaoxiang', 'Li', email = 'liyaoxiang@outlook.com', role = c('cre', 'aut'))
 Description: Provides publication-ready volcano plots for visualizing differential expression results, commonly used in RNA-seq and similar analyses. This tool helps create high-quality visual representations of data using the 'ggplot2' framework Wickham (2016) <doi:10.1007/978-3-319-24277-4>.
 License: MIT + file LICENSE
+URL: https://yaoxiangli.github.io/ggvolcano/,
+    https://github.com/YaoxiangLi/ggvolcano
+BugReports: https://github.com/YaoxiangLi/ggvolcano/issues
 Imports: 
     config (>= 0.3.2),
     ggplot2,

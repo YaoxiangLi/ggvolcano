@@ -1,0 +1,5 @@
+url: https://yaoxiangli.github.io/ggvolcano/
+
+template:
+  bootstrap: 5
+  bootswatch: flatly
