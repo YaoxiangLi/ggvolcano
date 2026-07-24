@@ -9,8 +9,7 @@ ggvolcano(
   labels = "",
   logFC_col,
   pval_col,
-  x_limits = c(min(data[[logFC_col]], na.rm = TRUE) - 1.5, max(data[[logFC_col]], na.rm =
-    TRUE) + 1.5),
+  x_limits = NULL,
   y_limits = NULL,
   xlab = bquote(~Log[2] ~ "fold change"),
   ylab = bquote(~-Log[10] ~ italic(P)),
