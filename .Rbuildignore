@@ -16,3 +16,4 @@ $run_dev.*
 ^\.codex-start-shiny\.ps1$
 ^\.codex-shiny\.log$
 ^shiny-cmd\.log$
+^AGENTS\.md$
