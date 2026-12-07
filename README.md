@@ -14,15 +14,20 @@ findings.
 
 ## Installation
 
-You can install the development version of **ggvolcano** from GitHub
-using the following commands:
+Install the released version from CRAN.
 
-``` r
-# Install devtools if you haven't already
-install.packages("devtools")
+```r
+install.packages("ggvolcano")
 ```
 
-## Example
+To install the development version, use GitHub.
+
+```r
+# install.packages("pak")
+pak::pak("YaoxiangLi/ggvolcano")
+```
+
+## Quick start
 
 This is a basic example showing how to create a volcano plot using the
 ggvolcano package:

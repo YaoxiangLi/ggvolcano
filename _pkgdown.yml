@@ -3,3 +3,12 @@ url: https://yaoxiangli.github.io/ggvolcano/
 template:
   bootstrap: 5
   bootswatch: flatly
+
+navbar:
+  structure:
+    left: [reference, articles, news, ecosystem]
+    right: [search, github]
+  components:
+    ecosystem:
+      text: ggcraft family
+      href: https://yaoxiangli.github.io/ggcraft/
